@@ -20,6 +20,7 @@ racpl-flood-benchmark/
 │   └── stage3_finetune_eval_v2.py         # Tinh chỉnh 3 seed, chấm Sen1_90, Bolivia OOD, VGTB LOEO 3-fold, Ablation
 ├── results/
 │   └── racpl_ami_v2_leakfree_report.json  # Kết quả 3 seed đã chạy để đối chiếu
+├── data/vgtb/dataset_vgtb/labels/         # 3 tệp nhãn toàn cảnh VGTB (SK2 10/2022, SK3 10/2020, SK4 11/2023)
 └── requirements.txt
 ```
 

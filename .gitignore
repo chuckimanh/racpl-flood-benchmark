@@ -5,7 +5,12 @@ venv/
 env/
 
 # Large data, raster imagery, and model checkpoints
-data/
+data/*
+!data/vgtb/
+data/vgtb/*
+!data/vgtb/dataset_vgtb/
+data/vgtb/dataset_vgtb/*
+!data/vgtb/dataset_vgtb/labels/
 *.pt
 *.pth
 *.ckpt
@@ -15,6 +20,7 @@ data/
 *.tif
 *.tiff
 *.zip
+!data/vgtb/dataset_vgtb/labels/*.tif
 
 .DS_Store
 Thumbs.db
