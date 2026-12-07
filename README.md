@@ -36,6 +36,15 @@ source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+## Tải dữ liệu & checkpoint dựng sẵn (GitHub Release)
+
+Do giới hạn kích thước tệp của Git, toàn bộ ảnh đầu vào VGTB và 6 checkpoint tiền huấn luyện Giai đoạn 2 được đóng gói sẵn tại mục Releases:
+https://github.com/chuckimanh/racpl-flood-benchmark/releases/tag/v1.0-data-ckpts
+
+- `stage2_pretrained_ckpts.zip` (`69,5 MB`): 6 checkpoint `.pt` (`topodec_kd.pt`, `cross_modal_kd.pt`, `racpl_full.pt`, `racpl_no_wtime.pt`, `racpl_no_wcloud.pt`, `racpl_unweighted.pt`) và `pretrain_summary_v2.json`. Giải nén vào `$PRETRAIN_V2_DIR`.
+- `vgtb_data_complete.zip` (`531,0 MB`): 3 cảnh Sentinel-1 lũ VGTB (`2020/2022/2023`), DEM SRTM 30 m, ảnh S2 mùa khô 07/2023, 3 nhãn toàn cảnh (nhãn bán tự động từ biến động SAR trước/trong lũ kết hợp `slope <= 5°`) và 75 ô `256x256` LOEO (`images` + `labels`). Giải nén vào `$VGTB_DATA_DIR`.
+- Các bộ công khai dung lượng lớn gồm `Sen1Floods11` (`S1Hand`/`S1Weak`), `Copernicus DEM GLO-30` (`5,3 GB`) và kho tiền huấn luyện `S1-S2` (`9,2 GB`) được tải tự động bằng `scripts/stage1_prepare_clean_dem_data.py`.
+
 ## Cấu hình đường dẫn dữ liệu
 
 Cả 3 script đọc đường dẫn qua biến môi trường (nếu không đặt sẽ mặc định dùng thư mục `data/` bên trong repo):
