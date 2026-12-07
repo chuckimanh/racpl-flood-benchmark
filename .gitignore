@@ -12,6 +12,8 @@ data/vgtb/*
 data/vgtb/dataset_vgtb/*
 !data/vgtb/dataset_vgtb/labels/
 !data/vgtb/dataset_vgtb/previews/
+!data/vgtb/unosat_20201030/
+!data/vgtb/unosat_20201030/**
 !data/vgtb/dataset_vgtb_v3/
 data/vgtb/dataset_vgtb_v3/*
 !data/vgtb/dataset_vgtb_v3/train/
@@ -47,6 +49,7 @@ data/Sen1Floods11_Full/data/flood_events/HandLabeled/*
 *.tiff
 *.zip
 !data/vgtb/dataset_vgtb/labels/*.tif
+!data/vgtb/unosat_20201030/*.tif
 !data/vgtb/dataset_vgtb_v3/*/labels/*
 !data/Sen1Floods11_Full/data/flood_events/HandLabeled/LabelHand/*.tif
 !data/Sen1Floods11_Full/data/flood_events/HandLabeled/JRCWaterHand/*.tif

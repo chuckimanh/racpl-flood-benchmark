@@ -21,12 +21,21 @@ racpl-flood-benchmark/
 ├── results/
 │   └── racpl_ami_v2_leakfree_report.json  # Kết quả 3 seed đã chạy để đối chiếu
 ├── data/
-│   ├── vgtb/dataset_vgtb/labels/          # 3 tệp nhãn toàn cảnh VGTB (SK2 10/2022, SK3 10/2020, SK4 11/2023)
+│   ├── vgtb/unosat_20201030/              # Nhãn kiểm định chuẩn quốc tế UNITAR-UNOSAT 30/10/2020 (Shapefile gốc + 4 GeoTIFF đã nắn lưới)
+│   ├── vgtb/dataset_vgtb/labels/          # 3 tệp nhãn bán tự động cũ (SK2 10/2022, SK3 10/2020, SK4 11/2023) — chỉ giữ để tái lập báo cáo cũ
 │   ├── vgtb/dataset_vgtb/previews/        # Ảnh xem trước 3 nhãn toàn cảnh VGTB
-│   ├── vgtb/dataset_vgtb_v3/*/labels/     # 75 tệp nhãn ô 256x256 VGTB cho LOEO 3-fold
-│   └── Sen1Floods11_Full/                 # 446 LabelHand, 446 JRCWaterHand, 4 split CSV và clean_splits_v2.json
+│   ├── vgtb/dataset_vgtb_v3/*/labels/     # 75 tệp nhãn ô 256x256 VGTB cắt từ nhãn bán tự động
+│   └── Sen1Floods11_Full/                 # 446 LabelHand gán tay chuẩn, 446 JRCWaterHand, 4 split CSV và clean_splits_v2.json
 └── requirements.txt
 ```
+
+## Phân loại độ tin cậy các bộ nhãn trong repo
+
+| Bộ nhãn | Đường dẫn | Nguồn gốc & độ tin cậy | Khuyến nghị sử dụng |
+|---|---|---|---|
+| **Sen1Floods11 Hand-Labeled** | `data/Sen1Floods11_Full/.../LabelHand` + `JRCWaterHand` | Nhãn gán tay chuẩn quốc tế (446 cảnh: 252 train, 89 valid, 90 test, 15 Bolivia OOD) | **Dùng làm ground truth chính thức** cho huấn luyện và đánh giá |
+| **UNITAR-UNOSAT VGTB (30/10/2020)** | `data/vgtb/unosat_20201030/` (`raw_shp/` + 4 tệp `.tif`) | Bản đồ ngập vệ tinh chính thức `TC20201028VNM` (Quảng Nam & Đà Nẵng, tách sẵn `WaterExtent`, `FloodExtent`, `PermanentWater`, `AnalysisExtent`) | **Dùng làm ground truth độc lập** khi kiểm định tại Vu Gia - Thu Bồn |
+| **Nhãn ngưỡng SAR VGTB (cũ)** | `data/vgtb/dataset_vgtb/labels/SK2..SK4_label.tif` & `dataset_vgtb_v3/*/labels/` | Nhãn bán tự động từ ngưỡng `VV_flood`, `ΔVV` và `slope <= 5°`. Đối chiếu với UNOSAT 30/10/2020 cho thấy `Precision = 80,2%`, `Recall = 47,1%`, `IoU = 42,2%` (toàn cảnh) và `IoU = 25,7%` (lũ mới); mặt nạ sông S2 07/2023 chỉ khớp `IoU = 2,5%` (xem `audit_sk3_vs_unosat20201030.png`) | Chỉ giữ để tái lập đúng số liệu báo cáo cũ; **không nên dùng làm ground truth mới** |
 
 ## Cài đặt môi trường
 
