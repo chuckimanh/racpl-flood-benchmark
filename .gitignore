@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Large data, raster imagery, and model checkpoints
+data/
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.npy
+*.dat
+*.tif
+*.tiff
+*.zip
+
+.DS_Store
+Thumbs.db
+

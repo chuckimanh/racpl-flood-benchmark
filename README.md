@@ -1,0 +1,84 @@
+# SAR Flood Mapping Benchmark (U-Net, Cross-Modal KD, TopoDec-KD, RA-CPL)
+
+Mã nguồn thực nghiệm đối sánh bốn mô hình phân đoạn ngập lụt từ ảnh Sentinel-1 SAR và Copernicus GLO-30 DEM (30 m) không rò rỉ dữ liệu, lặp 3 seed (`42, 102, 202`):
+
+1. **U-Net Thuần (`PureUNet`)**: 2 kênh radar (`VV, VH`), không tiền huấn luyện.
+2. **Cross-Modal KD**: 10 kênh (7 đặc trưng SAR + 3 kênh Copernicus DEM), chắt lọc xác suất `p_T` từ `OpticalTeacherUNet`.
+3. **TopoDec-KD (`TopoDecStudentUNet`)**: 10 kênh SAR + Copernicus DEM, chắt lọc toàn mạng với mặt nạ `M_KD` (`w_rel >= 0.30`, `VV > -34.5 dB`), che 50% đặc trưng nút cổ chai, tương phản Prototype 3 lớp, hồi quy biên `|SDF| < 0.3` và tách pha phổ 2D-FFT.
+4. **RA-CPL (`RACPLRadarUNet`)**: 10 kênh SAR + Copernicus DEM, chỉ tiền huấn luyện bộ mã hóa `E_SAR` với dự đoán vùng che `60%` và trọng số mềm `w_rel = (1 - p_cloud) * exp(-delta_t / 3.0)`.
+
+## Cấu trúc thư mục
+
+```text
+racpl-flood-benchmark/
+├── models/
+│   ├── unet.py                            # PureUNet, ResSE blocks, hàm tạo 10 kênh SAR + DEM
+│   └── racpl.py                           # RadarEncoder, CrossModalPredictor, RACPLRadarUNet, w_rel
+├── scripts/
+│   ├── stage1_prepare_clean_dem_data.py   # Lọc 195 ô Weak trùng tọa độ, tải Copernicus DEM 30 m, dựng kho S1-S2
+│   ├── stage2_pretrain_models_v2.py       # Tiền huấn luyện 5.000 bước cố định (Cross-Modal KD, TopoDec-KD, RA-CPL)
+│   └── stage3_finetune_eval_v2.py         # Tinh chỉnh 3 seed, chấm Sen1_90, Bolivia OOD, VGTB LOEO 3-fold, Ablation
+├── results/
+│   └── racpl_ami_v2_leakfree_report.json  # Kết quả 3 seed đã chạy để đối chiếu
+└── requirements.txt
+```
+
+## Cài đặt môi trường
+
+```bash
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Cấu hình đường dẫn dữ liệu
+
+Cả 3 script đọc đường dẫn qua biến môi trường (nếu không đặt sẽ mặc định dùng thư mục `data/` bên trong repo):
+
+- `SEN1_DIR`: thư mục gốc bộ dữ liệu **Sen1Floods11** (chứa `data/flood_events/...` và `splits/flood_handlabeled/...`).
+- `COP_DEM_DIR`: thư mục lưu các mảnh **Copernicus GLO-30 DEM** (136 mảnh GeoTIFF tự động tải từ AWS S3 ở Stage 1).
+- `PRETRAIN_V2_DIR`: thư mục lưu kho tiền huấn luyện S1-S2 (`chunks/`), cache Teacher (`teacher_cache/`) và checkpoint (`ckpts/`).
+- `VGTB_DATA_DIR`: thư mục dữ liệu lưu vực Vu Gia - Thu Bồn cho đánh giá LOEO 3-fold (`dataset_vgtb_v3/`, `dataset_vgtb/labels/`, `vgtb_dem_srtm_30m.tif`, `Sentinel2_20230711_MuaKho_QuangMay_ThuBonVuGia.tif`).
+- `OUT_JSON`: đường dẫn tệp JSON lưu kết quả cuối (mặc định `results/racpl_ami_v2_leakfree_report.json`).
+
+Ví dụ thiết lập trên Linux:
+
+```bash
+export SEN1_DIR=/path/to/Sen1Floods11_Full
+export COP_DEM_DIR=/path/to/Copernicus_DEM_GLO30
+export PRETRAIN_V2_DIR=/path/to/RACPL_S1S2_V2_DEM
+export VGTB_DATA_DIR=/path/to/vgtb_data
+```
+
+## Chạy pipeline
+
+### 1. Chuẩn bị dữ liệu sạch kèm Copernicus DEM 30 m
+
+```bash
+python scripts/stage1_prepare_clean_dem_data.py
+```
+
+### 2. Tiền huấn luyện Giai đoạn 1 (cố định 5.000 bước)
+
+Chạy riêng **TopoDec-KD** (tự động huấn luyện và lưu cache `OpticalTeacherUNet` ở lần chạy đầu):
+
+```bash
+python scripts/stage2_pretrain_models_v2.py --only topodec_kd
+```
+
+Hoặc chạy toàn bộ 6 nhánh (`cross_modal_kd`, `topodec_kd`, `racpl_full`, `racpl_no_wtime`, `racpl_no_wcloud`, `racpl_unweighted`):
+
+```bash
+python scripts/stage2_pretrain_models_v2.py
+```
+
+Mã nguồn `TopoDecStudentUNet` và hàm mất mát đầy đủ (Prototype + SDF + 2D-FFT + `M_KD`) nằm trong `scripts/stage2_pretrain_models_v2.py` (hàm `pretrain_topodec_kd_steps`).
+
+### 3. Tinh chỉnh và kiểm định 3 seed
+
+```bash
+python scripts/stage3_finetune_eval_v2.py
+```
+
+Tệp `results/racpl_ami_v2_leakfree_report.json` lưu sẵn toàn bộ số liệu đo 3 seed (`42, 102, 202`) trên RTX 3050 4 GB để đối chiếu trực tiếp.
+
