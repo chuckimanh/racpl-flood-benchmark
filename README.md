@@ -20,7 +20,11 @@ racpl-flood-benchmark/
 │   └── stage3_finetune_eval_v2.py         # Tinh chỉnh 3 seed, chấm Sen1_90, Bolivia OOD, VGTB LOEO 3-fold, Ablation
 ├── results/
 │   └── racpl_ami_v2_leakfree_report.json  # Kết quả 3 seed đã chạy để đối chiếu
-├── data/vgtb/dataset_vgtb/labels/         # 3 tệp nhãn toàn cảnh VGTB (SK2 10/2022, SK3 10/2020, SK4 11/2023)
+├── data/
+│   ├── vgtb/dataset_vgtb/labels/          # 3 tệp nhãn toàn cảnh VGTB (SK2 10/2022, SK3 10/2020, SK4 11/2023)
+│   ├── vgtb/dataset_vgtb/previews/        # Ảnh xem trước 3 nhãn toàn cảnh VGTB
+│   ├── vgtb/dataset_vgtb_v3/*/labels/     # 75 tệp nhãn ô 256x256 VGTB cho LOEO 3-fold
+│   └── Sen1Floods11_Full/                 # 446 LabelHand, 446 JRCWaterHand, 4 split CSV và clean_splits_v2.json
 └── requirements.txt
 ```
 
